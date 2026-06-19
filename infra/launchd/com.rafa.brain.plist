@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RAFA Brain — macOS LaunchAgent (FR-12, NFR-R2).
+  Install:
+    cp infra/launchd/com.rafa.brain.plist ~/Library/LaunchAgents/
+    # edit WorkingDirectory + python path below to match your machine
+    launchctl load -w ~/Library/LaunchAgents/com.rafa.brain.plist
+  KeepAlive restarts the Brain on crash; `caffeinate -s` keeps the host awake so
+  RAFA stays reachable 24/7 (PRD §9 keep-alive recipe).
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.rafa.brain</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string>
+    <string>-s</string>
+    <string>/usr/bin/env</string>
+    <string>python3</string>
+    <string>-m</string>
+    <string>brain.main</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/CHANGE_ME/RAFA</string>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/rafa-brain.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/rafa-brain.err</string>
+</dict>
+</plist>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RAFA — Beagle Avatar Preview</title>
+<style>
+  :root { --amp: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1.5rem;
+    background: radial-gradient(circle at 50% 30%, #1b2233, #0c0f17);
+    color: #cdd6e6; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+  h1 { font-weight: 600; font-size: 1rem; letter-spacing: .18em; text-transform: uppercase;
+       color: #6f7a92; margin: 0; }
+  .stage { position: relative; width: 320px; height: 320px; }
+  svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* status pill */
+  .status {
+    display: flex; align-items: center; gap: .55rem;
+    font-size: 1.05rem; font-weight: 600; letter-spacing: .02em;
+    padding: .5rem 1rem; border-radius: 999px;
+    background: #161c2b; border: 1px solid #232c41; min-width: 230px; justify-content: center;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #4b5670;
+         box-shadow: 0 0 0 0 rgba(255,255,255,.0); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: .4rem; max-width: 360px; justify-content: center; }
+  .controls button {
+    font: inherit; font-size: .8rem; color: #aeb9d0; background: #161c2b;
+    border: 1px solid #2a3450; border-radius: 8px; padding: .35rem .6rem; cursor: pointer;
+  }
+  .controls button:hover { border-color: #3f4d73; color: #fff; }
+  .hint { font-size: .75rem; color: #59617a; }
+
+  /* ---- transforms reset; each state overrides ---- */
+  #head, #earL, #earR, #tail, #mouth, #eyeL, #eyeR { transition: transform .35s ease; }
+  #head  { transform-box: fill-box; transform-origin: 50% 80%; }
+  #earL  { transform-box: fill-box; transform-origin: 80% 10%; }
+  #earR  { transform-box: fill-box; transform-origin: 20% 10%; }
+  #tail  { transform-box: fill-box; transform-origin: 10% 90%; }
+  #mouth { transform-box: fill-box; transform-origin: 50% 0%; }
+  #ring  { opacity: 0; transition: opacity .3s ease; }
+  #bubble{ opacity: 0; transition: opacity .25s ease; }
+  #zzz   { opacity: 0; transition: opacity .4s ease; }
+  #glow  { opacity: 0; transition: opacity .4s ease; }
+  #tongue{ opacity: 0; transition: opacity .2s ease; }
+  #eyeL, #eyeR { transition: transform .3s ease, opacity .3s ease; }
+
+  /* ===== SLEEPING ===== */
+  [data-state="sleeping"] #avatar { animation: breathe 3.4s ease-in-out infinite; }
+  [data-state="sleeping"] #eyeL, [data-state="sleeping"] #eyeR { transform: scaleY(.12); }
+  [data-state="sleeping"] #zzz { opacity: 1; animation: floatz 2.6s linear infinite; }
+  @keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.025)} }
+  @keyframes floatz  { 0%{transform:translateY(0);opacity:.0} 30%{opacity:.9} 100%{transform:translateY(-22px);opacity:0} }
+
+  /* ===== LISTENING ===== */
+  [data-state="listening"] #earL { transform: rotate(-32deg); }
+  [data-state="listening"] #earR { transform: rotate(32deg); }
+  [data-state="listening"] #ring { opacity: 1; animation: pulse 1.4s ease-out infinite; }
+  [data-state="listening"] #tail { animation: wag .5s ease-in-out infinite; }
+  @keyframes pulse { 0%{transform:scale(.7);opacity:.7} 100%{transform:scale(1.3);opacity:0} }
+  @keyframes wag { 0%,100%{transform:rotate(-18deg)} 50%{transform:rotate(18deg)} }
+
+  /* ===== THINKING ===== */
+  [data-state="thinking"] #head  { transform: rotate(-11deg); }
+  [data-state="thinking"] #bubble{ opacity: 1; animation: bob 1.6s ease-in-out infinite; }
+  [data-state="thinking"] #earL  { transform: rotate(-6deg); }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+  /* ===== SPEAKING (mouth follows --amp) ===== */
+  [data-state="speaking"] #mouth { transform: scaleY(calc(.4 + var(--amp) * 2.2)); }
+  [data-state="speaking"] #tongue{ opacity: 1; }
+  [data-state="speaking"] #tail  { animation: wag .8s ease-in-out infinite; }
+
+  /* ===== AWAITING_APPROVAL ===== */
+  [data-state="awaiting_approval"] #glow { opacity: 1; }
+  [data-state="awaiting_approval"] #glow ellipse { fill: #f6a417; }
+  [data-state="awaiting_approval"] #ring { opacity: 1; animation: pulse 1.9s ease-out infinite; }
+  [data-state="awaiting_approval"] #ring circle { stroke: #f6a417; }
+  [data-state="awaiting_approval"] #phone { opacity: 1; }
+  [data-state="awaiting_approval"] #eyeL { transform: translateX(4px); }
+  [data-state="awaiting_approval"] #eyeR { transform: translateX(4px); }
+
+  /* ===== SUCCESS ===== */
+  [data-state="success"] #glow { opacity: 1; }
+  [data-state="success"] #glow ellipse { fill: #2fd07a; }
+  [data-state="success"] #tail  { animation: wag .28s ease-in-out infinite; }
+  [data-state="success"] #tongue{ opacity: 1; }
+  [data-state="success"] #avatar{ animation: hop .5s ease; }
+  @keyframes hop { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-14px)} }
+
+  /* ===== DENIED / ERROR ===== */
+  [data-state="denied"] #glow, [data-state="error"] #glow { opacity: 1; }
+  [data-state="denied"] #glow ellipse, [data-state="error"] #glow ellipse { fill: #e0433a; }
+  [data-state="denied"] #earL, [data-state="error"] #earL { transform: rotate(14deg) translateY(6px); }
+  [data-state="denied"] #earR, [data-state="error"] #earR { transform: rotate(-14deg) translateY(6px); }
+  [data-state="denied"] #head, [data-state="error"] #head { transform: translateY(8px); }
+  [data-state="denied"] #eyeL, [data-state="denied"] #eyeR,
+  [data-state="error"] #eyeL, [data-state="error"] #eyeR { transform: scaleY(.4); }
+
+  /* ===== OFFLINE ===== */
+  [data-state="offline"] #avatar { filter: grayscale(1) brightness(.6); }
+  [data-state="offline"] #eyeL, [data-state="offline"] #eyeR { transform: scaleY(.12); }
+  [data-state="offline"] #zzz { opacity: .5; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; }
+  }
+</style>
+</head>
+<body data-state="sleeping">
+  <h1>RAFA</h1>
+
+  <div class="stage">
+    <svg viewBox="0 0 320 320" aria-label="RAFA beagle avatar">
+      <!-- colored aura -->
+      <g id="glow"><ellipse cx="160" cy="170" rx="120" ry="120" opacity="0.25"/></g>
+
+      <!-- listening / waiting ring -->
+      <g id="ring"><circle cx="160" cy="160" r="96" fill="none" stroke="#5ec8ff" stroke-width="4"/></g>
+
+      <!-- sleeping z's -->
+      <g id="zzz" fill="#8d97b0" font-family="sans-serif" font-weight="700">
+        <text x="232" y="96" font-size="20">z</text>
+        <text x="250" y="80" font-size="15">z</text>
+      </g>
+
+      <!-- thinking bubble -->
+      <g id="bubble">
+        <circle cx="244" cy="78" r="22" fill="#222a3d"/>
+        <circle cx="214" cy="104" r="6" fill="#222a3d"/>
+        <text x="244" y="86" font-size="26" fill="#9fb4ff" text-anchor="middle" font-family="sans-serif" font-weight="700">?</text>
+      </g>
+
+      <!-- phone (awaiting approval) -->
+      <g id="phone" opacity="0" transform="translate(250 196)">
+        <rect x="-16" y="-26" width="32" height="52" rx="6" fill="#222a3d" stroke="#f6a417" stroke-width="2"/>
+        <circle cx="0" cy="14" r="3" fill="#f6a417"/>
+        <text x="0" y="2" font-size="13" fill="#f6a417" text-anchor="middle" font-family="sans-serif" font-weight="700">!</text>
+      </g>
+
+      <g id="avatar">
+        <!-- body (sitting) -->
+        <ellipse id="body" cx="160" cy="268" rx="66" ry="48" fill="#e7c79a"/>
+        <ellipse cx="160" cy="280" rx="40" ry="26" fill="#fbf3e6"/>
+
+        <!-- tail -->
+        <path id="tail" d="M222 262 q42 -6 40 -40 q-16 18 -44 16 z" fill="#6b4423"/>
+
+        <g id="head">
+          <!-- ears (behind head) -->
+          <ellipse id="earL" cx="96"  cy="150" rx="26" ry="64" fill="#6b4423"/>
+          <ellipse id="earR" cx="224" cy="150" rx="26" ry="64" fill="#6b4423"/>
+
+          <!-- skull -->
+          <circle cx="160" cy="150" r="78" fill="#e7c79a"/>
+          <!-- tan saddle patches over the eyes -->
+          <path d="M104 118 q34 -30 56 -4 q-30 -8 -56 4z" fill="#c9883f"/>
+          <path d="M216 118 q-34 -30 -56 -4 q30 -8 56 4z" fill="#c9883f"/>
+          <!-- white muzzle blaze -->
+          <path d="M160 96 q-26 70 0 116 q26 -46 0 -116z" fill="#fbf3e6"/>
+          <ellipse cx="160" cy="186" rx="40" ry="30" fill="#fbf3e6"/>
+
+          <!-- eyes -->
+          <ellipse id="eyeL" cx="130" cy="150" rx="11" ry="13" fill="#2a2017"/>
+          <ellipse id="eyeR" cx="190" cy="150" rx="11" ry="13" fill="#2a2017"/>
+          <circle cx="133" cy="146" r="3" fill="#fff" opacity=".8"/>
+          <circle cx="193" cy="146" r="3" fill="#fff" opacity=".8"/>
+          <!-- brows -->
+          <path d="M118 132 q12 -8 24 -2" stroke="#6b4423" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M178 130 q12 -6 24 2" stroke="#6b4423" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+          <!-- nose -->
+          <ellipse cx="160" cy="180" rx="13" ry="9" fill="#2a2017"/>
+          <!-- mouth (scales on speaking) -->
+          <g id="mouth">
+            <path d="M160 189 q-20 26 -40 8 M160 189 q20 26 40 8" stroke="#5b4126" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="160" cy="206" rx="18" ry="12" fill="#3a2a1c"/>
+            <ellipse id="tongue" cx="160" cy="212" rx="10" ry="8" fill="#e9747f"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="status"><span class="dot" id="dot"></span><span id="label">sleeping</span></div>
+
+  <div class="controls" id="controls"></div>
+  <div class="hint" id="hint">live — driven by brain/beagle.py</div>
+
+<script>
+  const STATES = ["sleeping","listening","thinking","speaking","awaiting_approval","success","denied","offline","error"];
+  const COLORS = { sleeping:"#4b5670", listening:"#5ec8ff", thinking:"#9fb4ff",
+                   speaking:"#7be0a3", awaiting_approval:"#f6a417", success:"#2fd07a",
+                   denied:"#e0433a", offline:"#3a3f4d", error:"#e0433a" };
+
+  function apply(state, amp) {
+    document.body.dataset.state = state;
+    document.getElementById("label").textContent = state.replace(/_/g," ");
+    const dot = document.getElementById("dot");
+    dot.style.background = COLORS[state] || "#4b5670";
+    dot.style.boxShadow = `0 0 12px 1px ${COLORS[state] || "#000"}`;
+    if (typeof amp === "number") document.documentElement.style.setProperty("--amp", amp);
+  }
+
+  // manual buttons (work even without the server)
+  const ctr = document.getElementById("controls");
+  STATES.forEach(s => {
+    const b = document.createElement("button");
+    b.textContent = s.replace(/_/g," ");
+    b.onclick = () => apply(s, 0.5);
+    ctr.appendChild(b);
+  });
+
+  // live feed from the Python beagle state machine via SSE
+  try {
+    const es = new EventSource("/events");
+    es.onmessage = (e) => { const d = JSON.parse(e.data); apply(d.state, d.amplitude); };
+    es.onerror = () => { document.getElementById("hint").textContent =
+      "offline preview — use the buttons (run `make beagle` for the live feed)"; };
+  } catch (_) {}
+</script>
+</body>
+</html>

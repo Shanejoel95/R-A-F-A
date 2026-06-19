@@ -1,0 +1,31 @@
+# RAFA risk-tier policy (TRD §6.2). Default-deny: anything unmatched is T3.
+default_tier: T3
+intents:
+  query_info: T0
+  read_calendar: T0
+  start_timer: T0
+  web_search: T0          # read-only lookup (P3 browser)
+  summarize_page: T1      # reads a page, no side effects (P3 browser)
+  open_app: T1
+  set_volume: T1
+  play_music: T1
+  smart_home_control: T1  # turn light/switch on/off (reversible)
+  create_event: T2
+  draft_message: T2
+  draft_email: T2         # prepares, does not send (P3 productivity)
+  add_notion_task: T2
+  send_email: T3
+  send_dm: T3
+  delete_files: T3
+  run_shell: T3   # only if command in shell_allowlist, else deny
+  unlock_smart_lock: T3
+  change_password: T4
+  move_money: T4
+shell_allowlist:
+  - "git status"
+  - "ls"
+  - "df -h"
+redaction:        # applied before any cloud LLM call (FR-14 / SEC-9)
+  - email_addresses
+  - api_keys
+  - phone_numbers

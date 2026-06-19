@@ -1,0 +1,39 @@
+# Secrets — never commit (SEC-3 / NFR-S2)
+.env
+brain/config/.env
+*.pem
+*.key
+infra/mosquitto/certs/
+infra/mosquitto/passwd
+infra/mosquitto/data/
+
+# Local data / audit store
+*.db
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Models / weights (pinned, fetched separately)
+models/
+*.onnx
+*.riv
+
+# Node / clients
+node_modules/
+clients/desktop/src-tauri/target/
+clients/**/dist/
+
+# OS
+.DS_Store
+
+# Local Claude Code settings
+.claude/

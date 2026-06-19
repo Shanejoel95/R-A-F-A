@@ -1,0 +1,30 @@
+[
+  {
+    "transcript": "rafa what's my battery",
+    "expected": {"intent": "query_info", "tier": "T0"}
+  },
+  {
+    "transcript": "rafa set the volume to thirty percent",
+    "expected": {"intent": "set_volume", "tier": "T1"}
+  },
+  {
+    "transcript": "rafa open visual studio code",
+    "expected": {"intent": "open_app", "tier": "T1"}
+  },
+  {
+    "transcript": "rafa start a twenty five minute timer",
+    "expected": {"intent": "start_timer", "tier": "T0"}
+  },
+  {
+    "transcript": "rafa create a calendar event for tomorrow at noon",
+    "expected": {"intent": "create_event", "tier": "T2"}
+  },
+  {
+    "transcript": "rafa email the client the proposal",
+    "expected": {"intent": "send_email", "tier": "T3"}
+  },
+  {
+    "transcript": "rafa change my bank password",
+    "expected": {"intent": "change_password", "tier": "T4"}
+  }
+]

@@ -1,0 +1,22 @@
+# Per-client ACL (SEC-2): a client may only pub/sub its own scope. A compromised
+# desktop client cannot impersonate the phone's approvals, and vice versa.
+
+# The Brain: full access — it owns responses, status, and reads all utterances.
+user rafa-brain
+topic readwrite rafa/#
+
+# Desktop client: publishes its own utterances/heartbeat, reads brain replies.
+user rafa-pc
+topic write rafa/pc/utterance
+topic write rafa/pc/heartbeat
+topic read  rafa/brain/response
+topic read  rafa/brain/status
+
+# Mobile client: same scope under its own device id, plus approval results in.
+user rafa-mobile
+topic write rafa/mobile/utterance
+topic write rafa/mobile/heartbeat
+topic write rafa/approval/result
+topic read  rafa/brain/response
+topic read  rafa/brain/status
+topic read  rafa/approval/request

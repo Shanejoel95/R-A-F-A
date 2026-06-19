@@ -1,0 +1,26 @@
+# RAFA remote access — WireGuard (SEC-1, SEC-4).
+#
+# Goal: the phone reaches the Brain/broker when off-LAN WITHOUT opening any
+# inbound internet port on the Brain. The Brain host runs this interface; the
+# phone is a peer. Off-LAN traffic to the broker only succeeds over the tunnel;
+# a direct internet connection to port 8883 must fail (SEC-4 verification).
+#
+# Generate keys:  wg genkey | tee privkey | wg pubkey > pubkey
+# Copy to /etc/wireguard/wg0.conf and `wg-quick up wg0`.
+#
+# Alternative: Tailscale (zero-config, free tier) — `tailscale up` on both
+# devices and address the Brain by its tailnet IP. Same property: no public port.
+
+[Interface]
+# Brain host
+Address = 10.99.0.1/24
+ListenPort = 51820
+PrivateKey = <BRAIN_PRIVATE_KEY>
+# No internet exposure: only the WG UDP port is open, and it is authenticated
+# by public key. The MQTT broker stays bound to the LAN / WG subnet only.
+
+[Peer]
+# Phone
+PublicKey = <PHONE_PUBLIC_KEY>
+AllowedIPs = 10.99.0.2/32
+PersistentKeepalive = 25
